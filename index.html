@@ -116,12 +116,7 @@ footer a{color:#fff}
   <h2>Tell us what you're seeing</h2>
   <p class="sub">Answer a few quick questions and we'll get back to you, usually the same day. Prefer to talk? Call <a href="tel:+18044897465">804-489-7465</a>.</p>
   
-<form action="https://formsubmit.co/jamesrh33@gmail.com" method="POST" enctype="multipart/form-data">
-  <input type="hidden" name="_subject" value="New bed bug request - Richmond site">
-  <input type="hidden" name="_template" value="table">
-  <input type="hidden" name="_captcha" value="false">
-  <input type="hidden" name="_next" value="https://jamesrh33-spec.github.io/bedbug-exterminator-richmond/thanks.html">
-  <input type="hidden" name="Lead source" value="Bed Bug Exterminator Richmond website">
+<form id="bbform" data-site="Bed Bug Exterminator Richmond" data-next="thanks.html">
   <input type="text" name="_honey" style="display:none" tabindex="-1" autocomplete="off">
 
   <fieldset>
@@ -138,9 +133,7 @@ footer a{color:#fff}
       <div><label for="prior">Has the home been treated before?</label>
         <select id="prior" name="Previously treated"><option value="">Choose one</option><option>No</option><option>Yes - did it myself</option><option>Yes - by another company</option></select></div>
     </div>
-    <label style="margin-top:16px" for="photo">Have a photo of the bug or signs? (optional)</label>
-    <input id="photo" type="file" name="attachment" accept="image/*">
-    <p class="hint">A clear photo helps us confirm it's a bed bug before we come out.</p>
+    <p class="hint" style="margin-top:16px">Have a photo of the bug or signs? After you send this, text it to <a href="sms:+18044897465">804-489-7465</a>. It helps us confirm it's a bed bug before we come out.</p>
   </fieldset>
 
   <fieldset>
@@ -177,9 +170,28 @@ footer a{color:#fff}
     <textarea id="notes" name="Notes" placeholder="Pets, recent travel, a new used couch, neighbors with bed bugs, best time to call..."></textarea>
   </fieldset>
 
-  <div><button class="btn" type="submit">Send my bed bug request</button>
+  <div><button class="btn" id="bbsubmit" type="submit">Send my bed bug request</button>
   <p class="hint">We'll reach out quickly, usually the same day. Your information is used only to respond to your request.</p></div>
 </form>
+<script>
+(function(){
+  var f=document.getElementById('bbform'), b=document.getElementById('bbsubmit');
+  var MAP={"name":"name","Phone":"phone","email":"email","ZIP code":"zip","Contact preference":"contact_preference",
+    "How many bugs seen":"bugs_seen","Rooms affected":"rooms","Signs noticed":"signs","First noticed":"first_noticed",
+    "Previously treated":"previously_treated","Property type":"property_type","Bedrooms":"bedrooms","Caller role":"caller_role",
+    "Preferred service":"preferred_service","Urgency":"urgency","Notes":"notes"};
+  f.addEventListener('submit',function(e){
+    e.preventDefault();
+    if(f._honey.value) return;
+    var fd=new FormData(f), out={site:f.dataset.site, page_url:location.href};
+    Object.keys(MAP).forEach(function(k){ var v=fd.getAll(k).filter(Boolean).join(', '); if(v) out[MAP[k]]=v; });
+    b.disabled=true; b.textContent='Sending...';
+    var done=function(){ location.href=f.dataset.next; };
+    fetch('https://hooks.zapier.com/hooks/catch/12351915/XGZ7nvhQsKhcIDIA/',{method:'POST',mode:'no-cors',body:new URLSearchParams(out)}).then(done,done);
+    setTimeout(done,4000);
+  });
+})();
+</script>
 </div></section>
 
 <section class="faq"><div class="wrap">
